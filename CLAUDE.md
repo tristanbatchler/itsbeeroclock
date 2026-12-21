@@ -1,6 +1,6 @@
 # Beer O'Clock
 
-Queensland drink tracker: React frontend, Go on AWS Lambda, DynamoDB, Google sign-in with the backend's own session cookie. Live at https://itsbeeroclock.au.
+Queensland drink tracker: React frontend, Go on AWS Lambda, DynamoDB, Google sign-in with the backend's own session cookie. Live at https://beer.tbat.me. The old domain, itsbeeroclock.au, redirects there until it expires about 26 March 2027.
 Setup and architecture for humans are in `README.md`, `frontend/README.md`, `backend/README.md` and `infra/cdk/README.md`.
 
 ## Commands
@@ -12,7 +12,7 @@ Run Go and Node through `mise exec --`, which uses the versions pinned in `mise.
 - Typecheck: `cd frontend && mise exec -- npx tsc -b`
 - Lint: `cd frontend && mise exec -- npm run lint`
 - Backend check: `cd backend && mise exec -- go vet ./... && mise exec -- go test ./...`
-- Infra check: `cd infra/cdk && mise exec -- npx cdk diff` (`infra/cdk/test/` is only a placeholder). This needs admin credentials, so ask the user to run it.
+- Infra check: `cd infra/cdk && mise exec -- npx cdk diff` (tests: `mise exec -- npm test` in the same folder). The diff needs admin credentials, so ask the user to run it.
 - Local database: `docker compose up -d`, then `cd backend && mise exec -- go run ./cmd/seed` to create and fill the table
 - Local dev: `cd backend && mise exec -- go run ./cmd/local` (port 8080), then `cd frontend && mise exec -- npm run dev` (port 5173, proxies `/api/*` to the backend)
 

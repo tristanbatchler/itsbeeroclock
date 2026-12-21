@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://itsbeeroclock.au/sitemap.xml
+Sitemap: https://beer.tbat.me/sitemap.xml

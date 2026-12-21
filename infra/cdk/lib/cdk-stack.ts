@@ -9,6 +9,12 @@ import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import { Construct } from "constructs";
+import { viewerRequestCode } from "./viewer-request";
+
+// The old domain expires about 26 March 2027 and won't be renewed. Until then
+// these hosts redirect to APP_DOMAIN_NAME. "Retiring itsbeeroclock.au" in
+// infra/cdk/README.md says how to remove them.
+const OLD_HOSTS = ["itsbeeroclock.au", "www.itsbeeroclock.au"];
 
 export class BeerOClockStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -17,6 +23,11 @@ export class BeerOClockStack extends cdk.Stack {
     const domainName = process.env.APP_DOMAIN_NAME;
     if (!domainName) {
       throw new Error("APP_DOMAIN_NAME environment variable not set");
+    }
+    if (OLD_HOSTS.includes(domainName)) {
+      throw new Error(
+        `APP_DOMAIN_NAME is still ${domainName}, which would redirect to itself. Set it to beer.tbat.me.`,
+      );
     }
 
     // A forgotten secret fails the deploy rather than shipping broken sign-in.
@@ -103,20 +114,9 @@ export class BeerOClockStack extends cdk.Stack {
       "NormaliseRequest",
       {
         functionName: "beeroclock-normalise-request",
-        code: cloudfront.FunctionCode.fromInline(`
-        function handler(event) {
-          var request = event.request;
-          var host = request.headers.host.value;
-          if (host === 'www.${domainName}') {
-            return {
-              statusCode: 301,
-              statusDescription: 'Moved Permanently',
-              headers: { location: { value: 'https://${domainName}' + request.uri } }
-            };
-          }
-          return request;
-        }
-      `),
+        code: cloudfront.FunctionCode.fromInline(
+          viewerRequestCode(domainName, OLD_HOSTS),
+        ),
         runtime: cloudfront.FunctionRuntime.JS_2_0,
       },
     );
@@ -196,14 +196,16 @@ export class BeerOClockStack extends cdk.Stack {
       },
     });
 
+    // Covers beer.tbat.me, itsbeeroclock.au and *.itsbeeroclock.au, because a
+    // distribution has only one certificate.
     const certificate = acm.Certificate.fromCertificateArn(
       this,
       "Certificate",
-      "arn:aws:acm:us-east-1:295309428291:certificate/bcb05714-a7dc-46d7-a0b2-7f0c1ced1f78",
+      "arn:aws:acm:us-east-1:295309428291:certificate/26755358-66e1-4af8-a401-050403c47ac0",
     );
 
     const distribution = new cloudfront.Distribution(this, "Distribution", {
-      domainNames: [domainName, `www.${domainName}`],
+      domainNames: [domainName, ...OLD_HOSTS],
       certificate,
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(frontendBucket),
@@ -235,6 +237,12 @@ export class BeerOClockStack extends cdk.Stack {
           originRequestPolicy:
             cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy,
+          functionAssociations: [
+            {
+              function: normaliseRequestFn,
+              eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+            },
+          ],
         },
         "/custom/*": {
           origin: origins.S3BucketOrigin.withOriginAccessControl(uploadsBucket),
