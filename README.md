@@ -1,7 +1,7 @@
 # Beer O'Clock
 
 ![Deploy](https://github.com/tristanbatchler/itsbeeroclock/actions/workflows/deploy.yml/badge.svg)
-[![Live](https://img.shields.io/badge/Live-itsbeeroclock.au-green)](https://itsbeeroclock.au)
+[![Live](https://img.shields.io/badge/Live-beer.tbat.me-green)](https://beer.tbat.me)
 ![Stack](https://img.shields.io/badge/Stack-React%20%7C%20Go%20%7C%20AWS-black)
 
 Beer O'Clock lets Queenslanders confidently track their nights out with a stupid-simple interface for logging pots, pints, and schooners. If a drink can't be logged in under 5 seconds, it's too hard.
@@ -82,7 +82,7 @@ Fill in every value. Leave `TABLE_NAME` and `S3_BUCKET` blank for now — you'll
 | `APP_ORIGIN`               | Backend (local) | `http://localhost:5173`. CDK sets it in production |
 | `TABLE_NAME`               | Backend, CDK    | DynamoDB table name                                |
 | `S3_BUCKET`                | Backend, CDK    | Uploads bucket name                                |
-| `APP_DOMAIN_NAME`          | All             | Domain (e.g. itsbeeroclock.au)                     |
+| `APP_DOMAIN_NAME`          | All             | Domain (e.g. beer.tbat.me)                         |
 | `APP_SUPPORT_EMAIL`        | Frontend        | Support email shown in UI                          |
 | `CORS_ORIGIN`              | Backend (local) | Allowed CORS origin for local dev                  |
 | `DYNAMODB_ENDPOINT`        | Backend (local) | DynamoDB Local URL. Never set this in `.env.prod`  |
@@ -226,10 +226,10 @@ Then add the following secrets to your GitHub repo (Settings → Secrets and var
 | `GOOGLE_CLIENT_SECRET`     | from `.env.prod`                    |
 | `SESSION_SECRET`           | from `.env.prod`                    |
 | `TABLE_NAME`               | from `.env.prod`                    |
-| `APP_DOMAIN_NAME`          | `itsbeeroclock.au`                  |
 | `APP_SUPPORT_EMAIL`        | from `.env.prod`                    |
-| `CORS_ORIGIN`              | `https://itsbeeroclock.au`          |
 | `S3_BUCKET`                | from `.env.prod`                    |
+
+The production domain isn't a secret. It's set as `APP_DOMAIN_NAME` in `deploy.yml`.
 
 ## Google sign-in cutover
 

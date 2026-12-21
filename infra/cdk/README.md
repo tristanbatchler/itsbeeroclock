@@ -22,7 +22,7 @@ This directory contains the AWS CDK stack that provisions all cloud resources fo
 | `/custom/*`    | `UploadsBucket`  | User-uploaded thumbnails via CloudFront OAC                                           |
 | `/*` (default) | `FrontendBucket` | 7-day cache TTL (`max-age=604800`); SPA fallback via `errorResponses` returning 200   |
 
-The default behavior uses a CloudFront Function (`beeroclock-normalise-request`) on viewer-request to redirect `www.` to the apex domain.
+The default behavior uses a CloudFront Function (`beeroclock-normalise-request`) on viewer-request to redirect the old domain, itsbeeroclock.au, to the same path on the current one. Its code is in `lib/viewer-request.ts`, with tests in `test/`. It also runs on `/api/*`, where it only redirects the start of a sign-in, so tabs still open on the old domain can finish syncing.
 
 **Important:** `errorResponses` maps S3 403/404 → `index.html` with `responseHttpStatus: 200`. This is required so that monitoring tools, crawlers, and uptime checkers see a 200 for all valid SPA routes. Using 404 here causes external monitors to incorrectly report the site as down.
 
@@ -95,6 +95,20 @@ npx cdk diff     # compare local stack with what's deployed
 npx cdk synth    # emit the CloudFormation template without deploying
 npx cdk destroy  # tear down (UploadsBucket is RETAIN — won't be deleted)
 ```
+
+## Retiring itsbeeroclock.au
+
+The old domain expires about 26 March 2027. After that, ACM can't renew a certificate that includes it, so do this before July 2027:
+
+1. Request a certificate for the new domain only. It validates by itself, because the CNAME already in Cloudflare is the same one:
+
+   ```bash
+   aws acm request-certificate --region us-east-1 --domain-name beer.tbat.me --validation-method DNS
+   ```
+
+2. In `lib/cdk-stack.ts`, use the new certificate ARN and set `domainNames: [domainName]`. Remove `OLD_HOSTS`, its check, `normaliseRequestFn` and both `functionAssociations`.
+3. Delete `lib/viewer-request.ts` and its test.
+4. After deploying, delete the unused certificates in ACM (us-east-1). Keep the validation CNAME in Cloudflare, because renewals need it.
 
 ## Notes
 

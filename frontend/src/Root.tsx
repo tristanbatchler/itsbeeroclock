@@ -31,7 +31,7 @@ export function Root() {
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
       ?? Object.assign(document.createElement('link'), { rel: 'canonical' });
     if (!canonical.parentNode) document.head.appendChild(canonical);
-    canonical.href = `https://itsbeeroclock.au${location.pathname}`;
+    canonical.href = `https://beer.tbat.me${location.pathname}`;
   }, [location.pathname]);
 
   useEffect(() => {

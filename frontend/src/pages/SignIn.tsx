@@ -21,7 +21,7 @@ export function SignIn() {
         {isInstalledIOS() ? (
           <p className="text-sm text-muted-foreground text-center">
             Signing in isn't available in the installed iPhone app. To sync your
-            drinks, open itsbeeroclock.au in Safari and sign in there. You can
+            drinks, open beer.tbat.me in Safari and sign in there. You can
             keep logging drinks here without signing in.
           </p>
         ) : (

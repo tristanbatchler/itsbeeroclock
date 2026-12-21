@@ -50,7 +50,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ap-southeast-2
 
-      # Write .env.prod from GitHub secrets so the CDK and Vite builds pick it up
+      # Write .env.prod, mostly from GitHub secrets, so the CDK and Vite builds pick it up
       - name: Write .env.prod
         run: |
           cat > .env.prod << 'EOF'
@@ -58,9 +58,8 @@ jobs:
           GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
           SESSION_SECRET=${{ secrets.SESSION_SECRET }}
           TABLE_NAME=${{ secrets.TABLE_NAME }}
-          APP_DOMAIN_NAME=${{ secrets.APP_DOMAIN_NAME }}
+          APP_DOMAIN_NAME=beer.tbat.me
           APP_SUPPORT_EMAIL=${{ secrets.APP_SUPPORT_EMAIL }}
-          CORS_ORIGIN=${{ secrets.CORS_ORIGIN }}
           S3_BUCKET=${{ secrets.S3_BUCKET }}
           EOF
 

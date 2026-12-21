@@ -83,7 +83,7 @@ describe("SignIn", () => {
     renderAt();
 
     expect(googleButton()).not.toBeInTheDocument();
-    expect(screen.getByText(/open itsbeeroclock\.au in Safari/)).toBeInTheDocument();
+    expect(screen.getByText(/open beer\.tbat\.me in Safari/)).toBeInTheDocument();
   });
 
   it("treats standalone false as a normal browser", () => {
